@@ -1,0 +1,1 @@
+ import { Module } from '@nestjs/common'; import { FeedController } from './feed.controller'; import { FeedService } from './feed.service'; import { CongressModule } from '../congress/congress.module'; @Module({ imports: [CongressModule], controllers: [FeedController], providers: [FeedService], 182 / 316 nodejs_space/src/feed/feed.module.ts }) export class FeedModule {} 

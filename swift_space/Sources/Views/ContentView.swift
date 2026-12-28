@@ -1,0 +1,1 @@
+ import SwiftUI // ContentView is replaced by CongressTrackerIosApp's root struct ContentView: View { var body: some View { SplashView() } } 

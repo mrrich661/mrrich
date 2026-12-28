@@ -1,0 +1,5 @@
+ // Bounded TTL cache with coalesced reads; a sync cannot repopulate stale entries.
+
+export class TtlCache<T> {
+
+private entries = new Map<string, { at: number; value: T }>(); private inFlight = new Map<string, Promise<T>>(); private generation = 0; constructor(private ttl = 300000, private maximum = 120) {} clear() { this.generation++; this.entries.clear(); this.inFlight.clear(); } get(key: string, build: () => Promise<T>): Promise<T> { const hit = this.entries.get(key); if (hit && Date.now() - hit.at < this.ttl) return Promise.resolve(hit.value); const pending = this.inFlight.get(key); if (pending) return pending; const generation = this.generation; const request = build().then(value => { if (generation === this.generation) { this.entries.delete(key); if (this.entries.size >= this.maximum) this.entries.delete(this.entries.keys().next().value!); this.entries.set(key, { at: Date.now(), value }); } return value; }).finally(() => { if (this.inFlight.get(key) === request) this.inFlight.delete(key); }); this.inFlight.set(key, request); return request; } } 

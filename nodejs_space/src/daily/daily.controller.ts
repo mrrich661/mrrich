@@ -1,0 +1,1 @@
+ import { Controller, Get } from '@nestjs/common'; import { ApiTags } from '@nestjs/swagger'; import { DailyService } from './daily.service'; @ApiTags('Daily') @Controller('api/daily') export class DailyController { constructor(private daily: DailyService) {} @Get('brief') brief() { return this.daily.brief(); } } 

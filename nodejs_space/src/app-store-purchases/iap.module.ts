@@ -1,0 +1,1 @@
+ import { Global, Module } from '@nestjs/common'; import { IapService } from './iap.service'; import { IapController } from './iap.controller'; @Global() @Module({ providers: [IapService], controllers: [IapController], exports: [IapService], }) export class IapModule {} 

@@ -1,0 +1,1 @@
+ import { Module } from '@nestjs/common'; import { BillsController } from './bills.controller'; import { BillsService } from './bills.service'; import { CongressModule } from '../congress/congress.module'; @Module({ imports: [CongressModule], controllers: [BillsController], providers: [BillsService], }) export class BillsModule {} 

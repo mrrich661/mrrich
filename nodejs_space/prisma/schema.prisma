@@ -1,0 +1,456 @@
+ generator client { provider = "prisma-client-js" binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"] output = "/home/ubuntu/congress_tracker_ios/nodejs_space/node_modules/.prisma/client" } datasource db { provider = "postgresql" url      = env("DATABASE_URL") } enum EventType { passed_house passed_senate to_president became_law 131 / 316 nodejs_space/prisma/schema.prisma } model User { id        String   @id @default(uuid()) @db.Uuid email     String   @unique password  String name      String createdAt DateTime @default(now()) preference UserPreference?
+
+savedBills SavedBill[]
+
+pushTokens PushToken[]
+
+subscriptions Subscription[]
+
+membershipOrders MembershipOrder[]
+
+passwordResets PasswordReset[]
+
+@@map("users")
+
+}
+
+model PasswordReset {
+
+id        String    @id @default(uuid()) @db.Uuid
+
+userId    String    @db.Uuid
+
+codeHash  String
+
+expiresAt DateTime
+
+usedAt    DateTime?
+
+createdAt DateTime  @default(now())
+
+user User @relation(fields: [userId], references: [id], onDelete: Cascade) @@index([userId]) @@map("password_resets") } model Subscription { id                    String    @id @default(uuid()) @db.Uuid userId                String    @db.Uuid originalTransactionId String    @unique productId             String purchaseDate          DateTime?
+
+expiresDate           DateTime?
+
+revoked               Boolean   @default(false)
+
+environment           String?
+
+createdAt             DateTime  @default(now())
+
+updatedAt             DateTime  @updatedAt
+
+user User @relation(fields: [userId], references: [id], onDelete: Cascade) @@index([userId]) @@map("subscriptions") } model UserPreference { id               String   @id @default(uuid()) @db.Uuid userId           String   @unique @db.Uuid digestEmail      String?
+
+digestEnabled    Boolean  @default(false)
+
+pushAlertsEnabled Boolean @default(false)
+
+notifyCongressReturn Boolean @default(false)
+
+congressReturnNotifiedAt DateTime?
+
+createdAt        DateTime @default(now())
+
+updatedAt        DateTime @updatedAt
+
+user User @relation(fields: [userId], references: [id], onDelete: Cascade) @@index([digestEnabled]) @@map("user_preferences") } model Bill { id              String    @id @default(uuid()) @db.Uuid billKey         String    @unique congress        Int billType        String billNumber      Int title           String sponsorName     String?
+
+132 / 316
+
+nodejs_space/prisma/schema.prisma
+
+sponsorParty    String?
+
+sponsorState    String?
+
+sponsorDistrict Int?
+
+introducedDate  DateTime? @db.Date
+
+latestActionDate DateTime? @db.Date
+
+latestActionText String?
+
+summaryText     String?
+
+summaryDate     DateTime? @db.Date
+
+cosponsorCount  Int       @default(0)
+
+lawNumber       String?
+
+lawDate         DateTime? @db.Date
+
+citizenSummary   String?   @db.Text
+
+citizenSummaryAt DateTime?
+
+citizenImpact   String?   @db.Text
+
+citizenImpactAt DateTime?
+
+actionsJson     Json?
+
+votesJson       Json?
+
+detailFetchedAt DateTime?
+
+createdAt       DateTime  @default(now())
+
+updatedAt       DateTime  @updatedAt
+
+events     BillEvent[]
+
+savedBills SavedBill[]
+
+impact     BillImpact?
+
+@@unique([congress, billType, billNumber])
+
+@@index([lawDate(sort: Desc)])
+
+@@index([latestActionDate(sort: Desc)])
+
+@@map("bills")
+
+}
+
+model BillImpact {
+
+id               String   @id @default(uuid()) @db.Uuid
+
+billId           String   @unique @db.Uuid
+
+personalSummary  String   @db.Text
+
+everydayExamples Json
+
+marketSummary    String   @db.Text
+
+sectors          Json
+
+model            String
+
+createdAt        DateTime @default(now())
+
+updatedAt        DateTime @updatedAt
+
+bill Bill @relation(fields: [billId], references: [id], onDelete: Cascade) @@map("bill_impacts") } model RollCall { id         String   @id @default(uuid()) @db.Uuid chamber    String congress   Int session    Int rollNumber Int question   String?  @db.Text result     String?
+
+date       String?
+
+yea        Int      @default(0)
+
+nay        Int      @default(0)
+
+present    Int      @default(0)
+
+notVoting  Int      @default(0)
+
+members    Json
+
+fetchedAt  DateTime @default(now())
+
+@@unique([chamber, congress, session, rollNumber])
+
+@@map("roll_calls")
+
+}
+
+model SessionActivity {
+
+id          String   @id @default(uuid()) @db.Uuid
+
+chamber     String
+
+congress    Int
+
+session     Int
+
+totalVotes  Int      @default(0)
+
+sessionDays Int      @default(0)
+
+firstDate   String?
+
+lastDate    String?
+
+133 / 316
+
+nodejs_space/prisma/schema.prisma
+
+attendanceReady Boolean @default(false)
+
+attendanceAt    DateTime?
+
+updatedAt   DateTime @updatedAt
+
+@@unique([chamber, congress, session])
+
+@@map("session_activity")
+
+}
+
+model MemberAttendance {
+
+id         String   @id @default(uuid()) @db.Uuid
+
+chamber    String
+
+congress   Int
+
+session    Int
+
+bioguideId String?
+
+name       String
+
+party      String   @default("")
+
+state      String   @default("")
+
+appeared   Int      @default(0)
+
+voted      Int      @default(0)
+
+updatedAt  DateTime @updatedAt
+
+@@unique([chamber, congress, session, name])
+
+@@index([chamber, congress, session])
+
+@@map("member_attendance")
+
+}
+
+model BillEvent {
+
+id         String    @id @default(uuid()) @db.Uuid
+
+billId     String    @db.Uuid
+
+eventType  EventType
+
+chamber    String?
+
+actionDate DateTime  @db.Date
+
+actionText String
+
+createdAt  DateTime  @default(now())
+
+bill Bill @relation(fields: [billId], references: [id], onDelete: Cascade) @@unique([billId, eventType, actionDate]) @@index([actionDate, eventType]) @@index([billId]) @@map("bill_events") } model SavedBill { id        String   @id @default(uuid()) @db.Uuid userId    String   @db.Uuid billId    String   @db.Uuid createdAt DateTime @default(now()) user User @relation(fields: [userId], references: [id], onDelete: Cascade) bill Bill @relation(fields: [billId], references: [id], onDelete: Cascade) @@unique([userId, billId]) @@index([billId]) @@index([userId]) @@map("saved_bills") } model PushToken { id        String   @id @default(uuid()) @db.Uuid token     String   @unique userId    String   @db.Uuid createdAt DateTime @default(now()) updatedAt DateTime @updatedAt user User @relation(fields: [userId], references: [id], onDelete: Cascade) @@index([userId]) @@map("push_tokens") } model NewsletterSubscriber { id        String   @id @default(uuid()) @db.Uuid email     String   @unique name      String?
+
+interest  String   @default("newsletter")
+
+134 / 316
+
+nodejs_space/prisma/schema.prisma
+
+createdAt DateTime @default(now())
+
+updatedAt DateTime @updatedAt
+
+@@index([interest])
+
+@@map("newsletter_subscribers")
+
+}
+
+model SyncState {
+
+id         String    @id
+
+lastSyncAt DateTime?
+
+updatedAt  DateTime  @updatedAt
+
+@@map("sync_state")
+
+}
+
+model DigestRun {
+
+id             String   @id @default(uuid()) @db.Uuid
+
+digestDate     DateTime @unique @db.Date
+
+recipientCount Int
+
+sentAt         DateTime @default(now())
+
+@@map("digest_runs")
+
+}
+
+// A web membership purchase (one-time term: 1 month or 1 year of Premium). Paid through the // managed Stripe Checkout; paymentStatus is updated only in BillingService.onPaymentChanged.
+
+model MembershipOrder {
+
+id            String   @id @default(uuid()) @db.Uuid
+
+userId        String   @db.Uuid
+
+plan          String   // "monthly" | "yearly"
+
+amountCents   Int
+
+paymentStatus String   @default("pending")
+
+createdAt     DateTime @default(now())
+
+updatedAt     DateTime @updatedAt
+
+user User @relation(fields: [userId], references: [id], onDelete: Cascade) @@index([userId]) @@map("membership_orders") } // Managed by configure_stripe_payments: one row per Checkout session; its status // (pending / paid / disputed / refunded / expired) is what Stripe reports for the session, read back on every // signature-checked webhook and on the buyer's return; a refund is never undone.
+
+model CheckoutPayment {
+
+id                    String   @id @default(uuid())
+
+orderId               String
+
+userId                String
+
+amountCents           Int
+
+currency              String
+
+status                String
+
+stripeSessionId       String   @unique
+
+stripePaymentIntentId String?
+
+createdAt             DateTime @default(now())
+
+updatedAt             DateTime @updatedAt
+
+@@index([orderId])
+
+@@index([stripePaymentIntentId])
+
+}
+
+// Managed by configure_stripe_payments: the Stripe webhook this app registered for itself, with the signing secret // Stripe returned at creation (it never shows it again). One per address and mode.
+
+model StripeWebhookEndpoint {
+
+id         String   @id @default(uuid())
+
+url        String
+
+livemode   Boolean
+
+endpointId String   @unique
+
+secret     String
+
+createdAt  DateTime @default(now())
+
+updatedAt  DateTime @updatedAt
+
+@@unique([url, livemode])
+
+}
+
+135 / 316
+
+nodejs_space/prisma/schema.prisma
+
+// Managed by configure_stripe_payments: the payment status onPaymentChanged last ran for, per order, so each change // runs the app's handlers once even though Stripe's webhook and the buyer's return page both report it.
+
+model CheckoutOrderState {
+
+orderId       String   @id
+
+handledStatus String
+
+updatedAt     DateTime @updatedAt
+
+}
+
+// Managed by configure_in_app_purchases. One row per Apple purchase (a subscription keeps one row across // renewals, keyed by originalTransactionId), tied to the first account that recorded it.
+
+model AppStorePurchase {
+
+id                    String    @id @default(uuid())
+
+userId                String
+
+originalTransactionId String    @unique
+
+productId             String
+
+productType           String
+
+environment           String
+
+expiresAt             DateTime?
+
+revokedAt             DateTime?
+
+createdAt             DateTime  @default(now())
+
+updatedAt             DateTime  @updatedAt
+
+@@index([userId])
+
+}
+
+// Managed by configure_in_app_purchases. The credit ledger: +N per purchased pack (transactionId set, so a // retry never credits twice) or grant, -N per spend. A refunded pack gets revokedAt and stops counting.
+
+model AppStoreCreditEntry {
+
+id            String    @id @default(uuid())
+
+userId        String
+
+delta         Int
+
+reason        String
+
+transactionId String?   @unique
+
+revokedAt     DateTime?
+
+createdAt     DateTime  @default(now())
+
+@@index([userId])
+
+}
+
+// Managed by configure_in_app_purchases. Every App Store transaction seen (from the app or Apple's notices), with // its refund state: a purchase's access comes from its current transaction, and a refund that arrives before the app // recorded the purchase still applies when it does. REFUND_REVERSED clears revokedAt.
+
+model AppStoreTransaction {
+
+id                    String    @id @default(uuid())
+
+transactionId         String    @unique
+
+originalTransactionId String
+
+productId             String
+
+productType           String
+
+environment           String
+
+purchaseDate          DateTime?
+
+expiresAt             DateTime?
+
+revokedAt             DateTime?
+
+refundChangedAt       DateTime?
+
+isUpgraded            Boolean   @default(false)
+
+createdAt             DateTime  @default(now())
+
+updatedAt             DateTime  @updatedAt
+
+@@index([originalTransactionId])
+
+}
+
