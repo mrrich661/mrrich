@@ -1,0 +1,28 @@
+# App Store Connect Optimization (ASO) for Follow Congress
+# Target Keyword: "Congress" (Ranking #1 Strategy)
+
+## 1. App Name (Max 30 characters)
+Follow Congress: Bill Tracker
+*(Contains primary keyword "Congress" right in the title for maximum App Store search algorithm weight)*
+
+## 2. Subtitle (Max 30 characters)
+Live US Laws & Lawmaker Votes
+*(Reinforces utility and secondary search terms: laws, votes)*
+
+## 3. Keywords Field (Max 100 characters - comma separated, no spaces after commas)
+congress,legislation,bill,tracker,politics,government,senate,house,representative,laws,civic,voting
+
+## 4. Promotional Text (Max 170 characters)
+Track US bills, live Congress votes, and lawmaker attendance instantly. Stay informed on federal legislation shaping America today.
+
+## 5. Description
+Follow Congress is the premier non-partisan app for tracking federal legislation, live House & Senate votes, and lawmaker accountability in real time. 
+
+Key Features:
+- Daily Congress Brief: Curated summaries of major bills and legislative activity.
+- Live Vote Tracker: Roll call results straight from Congress.gov as they happen.
+- Lawmaker Transparency: Attendance records, voting history, and delegation lookups.
+- Citizen Impact Analysis: Clear, AI-powered breakdowns of what bills mean for everyday Americans.
+- Enacted Laws Archive: Search through historical and modern legislation with economic and market impacts.
+
+Download Follow Congress today and stay ahead of Washington!
