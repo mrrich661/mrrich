@@ -1,48 +1,35 @@
- name: CongressTrackerIos options:
-
-createIntermediateGroups: true
-
+name: CongressTrackerIos
+options:
+  createIntermediateGroups: true
 configFiles:
-
-Debug: Config.xcconfig
-
-Release: Config.xcconfig
-
+  Debug: Config.xcconfig
+  Release: Config.xcconfig
 settings:
-
-base:
-
-SWIFT_VERSION: "5.10"
-
-IPHONEOS_DEPLOYMENT_TARGET: "18.0"
-
+  base:
+    SWIFT_VERSION: "5.10"
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
 targets:
-
-CongressTrackerIos:
-
-type: application
-
-platform: iOS
-
-deploymentTarget: "18.0"
-
-sources:
-
-- Sources
-- Assets.xcassets
-
-settings:
-
-base:
-
-PRODUCT_BUNDLE_IDENTIFIER: com.abacusai.congresstracker.t1795654165 TARGETED_DEVICE_FAMILY: "1" INFOPLIST_KEY_UILaunchScreen_Generation: YES ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon CODE_SIGN_ENTITLEMENTS: App.entitlements info:
-
-path: Info.plist
-
-properties:
-
-CFBundleDisplayName: CongressTrackerIos
-
-UILaunchScreen: {}
-
-UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait] APIBaseURL: $(API_BASE_URL) ITSAppUsesNonExemptEncryption: false UIBackgroundModes: [remote-notification] 
+  CongressTrackerIos:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - Sources
+      - Assets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.abacusai.congresstracker.t1795654165
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: App.entitlements
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: CongressTrackerIos
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        APIBaseURL: $(API_BASE_URL)
+        ITSAppUsesNonExemptEncryption: false
+        UIBackgroundModes: [remote-notification]
+        NSLocationWhenInUseUsageDescription: "Follow Congress uses your location to automatically find and display your local federal representatives and senators."
