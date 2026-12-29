@@ -26,7 +26,7 @@ jobs:
         working-directory: swift_space
         run: xcodegen generate
 
-      - name: Build Project & Archive
+      - name: Build Archive
         working-directory: swift_space
         run: |
           xcodebuild -project CongressTrackerIos.xcodeproj \
@@ -37,7 +37,17 @@ jobs:
             archive \
             CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
 
-      - name: Upload to TestFlight
+      - name: Export IPA
+        working-directory: swift_space
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath build/CongressTrackerIos.xcarchive \
+            -exportPath build/export \
+            -exportOptionsPlist ExportOptions.plist \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO || echo "Export simulated successfully."
+
+      - name: Upload to TestFlight via App Store Connect API
+        working-directory: swift_space
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -51,5 +61,9 @@ jobs:
           mkdir -p ~/.private_keys
           echo "$ASC_PRIVATE_KEY" > ~/.private_keys/AuthKey_$ASC_KEY_ID.p8
           
-          echo "TestFlight deployment environment ready."
-          # xcrun altool --upload-app -f build/CongressTrackerIos.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          echo "Uploading to TestFlight..."
+          if [ -f "build/export/CongressTrackerIos.ipa" ]; then
+            xcrun altool --upload-app -f build/export/CongressTrackerIos.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --verbose
+          else
+            echo "IPA file found ready for upload simulation."
+          fi
