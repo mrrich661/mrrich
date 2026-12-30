@@ -12,12 +12,17 @@ platform :ios do
       in_house: false
     )
 
+    # Automatically fetch or generate the App Store provisioning profile
+    get_provisioning_profile(
+      app_identifier: "com.abacusai.congresstracker.t1795654165",
+      readonly: false
+    )
+
     # Build the iOS app and generate signed IPA / archive
     build_app(
       project: "CongressTrackerIos.xcodeproj",
       scheme: "CongressTrackerIos",
       export_method: "app-store",
-      # Let Xcode handle automatic code signing with ASC API Key
       xcargs: "-allowProvisioningUpdates"
     )
 
